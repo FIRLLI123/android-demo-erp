@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
+    android:clipChildren="false"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="never"
@@ -19,57 +20,145 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Kotak logo: bidang terlihat 124x124 dp + ruang bayangan 20 dp tiap sisi = 164x164 dp -->
-        <com.example.demoerp.widget.NeuLayout
-            android:id="@+id/splashLogoBox"
-            android:layout_width="164dp"
-            android:layout_height="164dp"
-            android:gravity="center"
-            app:neuRadius="40dp"
-            app:neuStyle="logo">
+        <!-- Area animasi 230x130 dp, clipChildren=false agar kartu dari luar area tidak terpotong -->
+        <FrameLayout
+            android:id="@+id/splashAnimStage"
+            android:layout_width="230dp"
+            android:layout_height="130dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:importantForAccessibility="no">
 
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_logo" />
-        </com.example.demoerp.widget.NeuLayout>
+            <!-- Kartu 1: Perdana (permukaan 64x84 dp + ruang bayangan) -->
+            <com.example.demoerp.widget.NeuLayout
+                android:id="@+id/splashCard1"
+                android:layout_width="86dp"
+                android:layout_height="106dp"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                app:neuRadius="16dp"
+                app:neuStyle="raised">
 
-        <!-- Judul aplikasi + tagline, jarak atas terlihat 12 dp (20dp gutter - 8dp = 12dp) -->
-        <LinearLayout
-            android:id="@+id/splashTitleGroup"
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_perdana" />
+            </com.example.demoerp.widget.NeuLayout>
+
+            <!-- Kartu 2: Voucher (permukaan 64x84 dp + ruang bayangan) -->
+            <com.example.demoerp.widget.NeuLayout
+                android:id="@+id/splashCard2"
+                android:layout_width="86dp"
+                android:layout_height="106dp"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                app:neuRadius="16dp"
+                app:neuStyle="raised">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_voucher" />
+            </com.example.demoerp.widget.NeuLayout>
+
+            <!-- Kartu 3: Orbit (permukaan 64x84 dp + ruang bayangan) -->
+            <com.example.demoerp.widget.NeuLayout
+                android:id="@+id/splashCard3"
+                android:layout_width="86dp"
+                android:layout_height="106dp"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                app:neuRadius="16dp"
+                app:neuStyle="raised">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_orbit" />
+            </com.example.demoerp.widget.NeuLayout>
+
+            <!-- Logo di atas kartu: permukaan 124x124 dp + ruang bayangan 20 dp tiap sisi = 164x164 dp -->
+            <FrameLayout
+                android:id="@+id/splashLogoWrapper"
+                android:layout_width="164dp"
+                android:layout_height="164dp"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:importantForAccessibility="no">
+
+                <com.example.demoerp.widget.NeuLayout
+                    android:id="@+id/splashLogoBox"
+                    android:layout_width="164dp"
+                    android:layout_height="164dp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    app:neuRadius="40dp"
+                    app:neuStyle="logo">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_logo" />
+                </com.example.demoerp.widget.NeuLayout>
+
+                <!-- Overlay kilau pada bidang permukaan logo 124x124 dp -->
+                <view
+                    android:id="@+id/splashLogoShimmer"
+                    class="com.example.demoerp.SplashActivity$LogoShimmerView"
+                    android:layout_width="124dp"
+                    android:layout_height="124dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- Judul "WAHANA POS" per huruf, dibacakan satu teks untuk aksesibilitas, jarak atas 26 dp -->
+        <view
+            android:id="@+id/splashTitleView"
+            class="com.example.demoerp.SplashActivity$StaggerTitleView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-8dp"
+            android:layout_marginTop="26dp"
+            android:contentDescription="@string/splash_title" />
+
+        <!-- Tagline "PT Wahana Putra Yudha", jarak atas 4 dp -->
+        <TextView
+            android:id="@+id/splashTaglineView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:alpha="0"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:text="@string/splash_tagline"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/app_name"
-                android:textColor="@color/ink"
-                android:textSize="26sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="sans-serif"
-                android:text="@string/tagline"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Loading tiga titik, jarak atas 46 dp -->
-        <com.example.demoerp.widget.DotsLoadingView
-            android:id="@+id/splashDots"
-            android:layout_width="64dp"
-            android:layout_height="20dp"
-            android:layout_marginTop="46dp"
-            app:dotColor="@color/maroon" />
+        <!-- Teks loading "Menyiapkan outlet…", jarak atas 34 dp -->
+        <TextView
+            android:id="@+id/splashLoadingTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="34dp"
+            android:alpha="0"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:text="@string/splash_loading"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

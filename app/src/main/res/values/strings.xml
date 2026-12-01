@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">WAHANA POS</string>
     <string name="tagline">PT Wahana Putra Yudha</string>
+    <string name="splash_title">WAHANA POS</string>
+    <string name="splash_tagline">PT Wahana Putra Yudha</string>
+    <string name="splash_loading">Menyiapkan outlet…</string>
 
     <string name="tab_home">Beranda</string>
     <string name="tab_stats">Statistik</string>
