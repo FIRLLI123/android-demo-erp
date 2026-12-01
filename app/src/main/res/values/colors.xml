@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="bg">#F1F3F8</color>
+    <color name="shadow_light">#FFFFFF</color>
+    <color name="shadow_dark">#CFD5E2</color>
+    <color name="ink">#23252E</color>
+    <color name="text_secondary">#585E70</color>
+    <color name="maroon">#A0243C</color>
+    <color name="maroon_pressed">#821D31</color>
+    <color name="card_dark">#2D303B</color>
+    <color name="card_dark_caption">#D6D8E0</color>
+    <color name="skeleton">#E3E7F0</color>
+    <color name="success">#1F6B45</color>
+    <color name="white">#FFFFFF</color>
+    <color name="chart_line">#FF7A90</color>
+    <color name="glass_start">#21A0243C</color>
+    <color name="glass_end">#2E2D303B</color>
+    <color name="glass_rim">#66A0243C</color>
+    <color name="transparent">#00000000</color>
 </resources>

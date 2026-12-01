@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="NeuLayout">
+        <attr name="neuStyle" format="enum">
+            <enum name="raised" value="0" />
+            <enum name="inset" value="1" />
+            <enum name="accent" value="2" />
+            <enum name="dark" value="3" />
+            <enum name="logo" value="4" />
+        </attr>
+        <attr name="neuRadius" format="dimension" />
+        <attr name="neuDepth" format="dimension" />
+        <attr name="neuInteractive" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="DotsLoadingView">
+        <attr name="dotColor" format="color" />
+    </declare-styleable>
+</resources>

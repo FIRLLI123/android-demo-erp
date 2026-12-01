@@ -1,3 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Demo ERP</string>
+    <string name="app_name">WAHANA POS</string>
+    <string name="tagline">PT Wahana Putra Yudha</string>
+
+    <string name="tab_home">Beranda</string>
+    <string name="tab_stats">Statistik</string>
+    <string name="tab_notif">Notifikasi</string>
+    <string name="tab_profile">Profil</string>
+
+    <string name="login_title">Masuk ke kasir</string>
+    <string name="login_sub">Gunakan akun outlet kamu.</string>
+    <string name="hint_user">ID kasir</string>
+    <string name="hint_pin">PIN 6 digit</string>
+    <string name="btn_login">Masuk</string>
+    <string name="show_pin">Tampilkan atau sembunyikan PIN</string>
+    <string name="error_user">Isi ID kasir dulu.</string>
+    <string name="error_pin">PIN harus 6 digit.</string>
+
+    <string name="greeting">Halo, %1$s</string>
+    <string name="coming_soon">Menu %1$s segera hadir</string>
+    <string name="logout">Keluar</string>
+    <string name="loading">Memuat</string>
+
+    <!-- Teks Beranda v1.1 -->
+    <string name="sales_today">Penjualan hari ini</string>
+    <string name="pcs_sold">%1$d pcs terjual</string>
+    <string name="target_today">Target hari ini</string>
+    <string name="target_shortfall">Kurang %1$s</string>
+    <string name="target_from">dari target %1$s</string>
+    <string name="target_reached">Target tercapai</string>
+    <string name="stock_items">Stok barang</string>
+    <string name="stock_safe">Aman</string>
+    <string name="stock_low">Menipis</string>
+    <string name="stock_empty">Habis</string>
+    <string name="menu_title">Menu</string>
 </resources>
