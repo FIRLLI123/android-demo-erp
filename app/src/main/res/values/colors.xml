@@ -16,5 +16,8 @@
     <color name="glass_start">#21A0243C</color>
     <color name="glass_end">#2E2D303B</color>
     <color name="glass_rim">#66A0243C</color>
+    <color name="pill_start">#A0243C</color>
+    <color name="pill_end">#EE3124</color>
+    <color name="pill_glow">#61DE2A30</color>
     <color name="transparent">#00000000</color>
 </resources>

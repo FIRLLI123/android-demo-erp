@@ -6,13 +6,9 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
-import android.graphics.RenderEffect;
-import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Choreographer;
@@ -23,7 +19,7 @@ import android.widget.FrameLayout;
 import com.example.demoerp.R;
 
 /**
- * Tab bar Neumorphism dengan indikator Frosted Glass Pill berpegas ganda.
+ * Tab bar Light Neumorphism dengan indikator Gradient Pill Opsi A (#A0243C -> #EE3124) berpegas ganda.
  * Acuan geometri stage: 470 x 108.
  */
 public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallback {
@@ -51,7 +47,8 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
 
     private static final float TAB_FIRST_X = 81f;
     private static final float TAB_SPAN_X = 308f; // 389 - 81
-    private static final float ICON_SIZE = 32f;
+    private static final float ICON_SIZE = 30f;
+    private static final float ICON_MIX_DIST = 76f;
     private static final float TOUCH_WIDTH = 96f;
     private static final float TOUCH_HEIGHT = 84f;
 
@@ -94,24 +91,23 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
     private int colorBg;
     private int colorShadowLight;
     private int colorShadowDark;
-    private int colorGlassStart;
-    private int colorGlassEnd;
-    private int colorGlassRim;
+    private int colorPillStart;
+    private int colorPillEnd;
+    private int colorPillGlow;
+    private int colorIconInactive;
+    private int colorIconActive;
 
     private final Paint barLightShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint barDarkShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint barFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint frostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint glossPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint barRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final RectF barRect = new RectF();
+    private final RectF rimRect = new RectF();
     private final RectF pillRect = new RectF();
     private final Path pillPath = new Path();
-
-    // RenderNode untuk efek blur kaca pada Android 12+ (API 31+)
-    private Object blurRenderNodeObj;
 
     public GlassTabBar(Context context) {
         this(context, null);
@@ -133,9 +129,11 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         colorBg = context.getColor(R.color.bg);
         colorShadowLight = context.getColor(R.color.shadow_light);
         colorShadowDark = context.getColor(R.color.shadow_dark);
-        colorGlassStart = context.getColor(R.color.glass_start);
-        colorGlassEnd = context.getColor(R.color.glass_end);
-        colorGlassRim = context.getColor(R.color.glass_rim);
+        colorPillStart = context.getColor(R.color.pill_start);
+        colorPillEnd = context.getColor(R.color.pill_end);
+        colorPillGlow = context.getColor(R.color.pill_glow);
+        colorIconInactive = context.getColor(R.color.text_secondary);
+        colorIconActive = context.getColor(R.color.white);
 
         barLightShadowPaint.setStyle(Paint.Style.FILL);
         barLightShadowPaint.setColor(colorBg);
@@ -146,12 +144,11 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         barFillPaint.setStyle(Paint.Style.FILL);
         barFillPaint.setColor(colorBg);
 
-        tintPaint.setStyle(Paint.Style.FILL);
-        frostPaint.setStyle(Paint.Style.FILL);
-        glossPaint.setStyle(Paint.Style.FILL);
+        barRimPaint.setStyle(Paint.Style.STROKE);
+        barRimPaint.setColor(0xB3FFFFFF);
 
-        rimPaint.setStyle(Paint.Style.STROKE);
-        rimPaint.setColor(colorGlassRim);
+        pillPaint.setStyle(Paint.Style.FILL);
+        sheenPaint.setStyle(Paint.Style.FILL);
 
         for (int i = 0; i < TAB_COUNT; i++) {
             Drawable d = context.getDrawable(TAB_ICONS[i]);
@@ -160,7 +157,6 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
             }
             iconDrawables[i] = d;
 
-            // View transparan untuk aksesibilitas (TalkBack & contentDescription) dan area sentuh >= 48dp
             final int tabIdx = i;
             View tabTarget = new View(context);
             tabTarget.setContentDescription(context.getString(TAB_DESCRIPTIONS[i]));
@@ -170,10 +166,6 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
             tabTarget.setOnClickListener(v -> selectTab(tabIdx, true));
             addView(tabTarget, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
             a11yTabViews[i] = tabTarget;
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            blurRenderNodeObj = new RenderNode("GlassPillBlur");
         }
     }
 
@@ -199,12 +191,11 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
     }
 
     /**
-     * Pilih tab dengan animasi pegas pill kaca.
+     * Pilih tab dengan animasi dua pegas pill gradien.
      */
     public void selectTab(int index, boolean notify) {
         if (index < 0 || index >= TAB_COUNT) return;
         if (index == selectedIndex) {
-            // Menyentuh tab aktif tidak melakukan apa pun
             return;
         }
 
@@ -212,11 +203,9 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         boolean movingRight = index > currentMid || (index == currentMid && index > selectedIndex);
 
         if (movingRight) {
-            // Ujung kanan adalah ujung depan
             rightSpring.setParams(OMEGA_FRONT, ZETA_FRONT);
             leftSpring.setParams(OMEGA_BACK, ZETA_BACK);
         } else {
-            // Ujung kiri adalah ujung depan
             leftSpring.setParams(OMEGA_FRONT, ZETA_FRONT);
             rightSpring.setParams(OMEGA_BACK, ZETA_BACK);
         }
@@ -362,6 +351,14 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         return stageOffsetX + stageX * scale;
     }
 
+    private static int mixColor(int c1, int c2, float k) {
+        float t = clamp(k, 0f, 1f);
+        int r = Math.round(Color.red(c1) + (Color.red(c2) - Color.red(c1)) * t);
+        int g = Math.round(Color.green(c1) + (Color.green(c2) - Color.green(c1)) * t);
+        int b = Math.round(Color.blue(c1) + (Color.blue(c2) - Color.blue(c1)) * t);
+        return Color.rgb(r, g, b);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         int w = getWidth();
@@ -376,7 +373,7 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         barRect.set(stageXToPx(BAR_LEFT), barTopPx, stageXToPx(BAR_RIGHT), barBottomPx);
         float barRadiusPx = BAR_RADIUS * scale;
 
-        // 1. Gambar Bar (raised: offset 5, blur 12 -> radius shadow 10 * scale) dan Ikon
+        // 1. Wadah Bar Light Neumorphism raised (#F1F3F8) + rim putih halus
         float shadowOffset = 5f * scale;
         float shadowBlur = 10f * scale;
 
@@ -387,21 +384,22 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         canvas.drawRoundRect(barRect, barRadiusPx, barRadiusPx, barDarkShadowPaint);
 
         canvas.drawRoundRect(barRect, barRadiusPx, barRadiusPx, barFillPaint);
-        drawIcons(canvas);
 
-        // Hitung geometri Pill dalam satuan stage
+        float rimInset = 0.5f * scale;
+        rimRect.set(barRect.left + rimInset, barRect.top + rimInset, barRect.right - rimInset, barRect.bottom - rimInset);
+        barRimPaint.setStrokeWidth(scale);
+        canvas.drawRoundRect(rimRect, barRadiusPx - rimInset, barRadiusPx - rimInset, barRimPaint);
+
+        // 2. Highlight Pill Gradien Opsi A (#A0243C -> #EE3124) + Soft Glow di bawah ikon
         float posL = Math.min(leftSpring.getValue(), rightSpring.getValue());
         float posR = Math.max(leftSpring.getValue(), rightSpring.getValue());
 
         float leftStage = Math.max(PILL_MIN_X, tabCenterXStage(posL) - PILL_HALF_WIDTH);
         float rightStage = Math.min(PILL_MAX_X, tabCenterXStage(posR) + PILL_HALF_WIDTH);
-        float wStage = Math.max(PILL_BASE_WIDTH * 0.75f, rightStage - leftStage);
+        float wStage = Math.max(24f, rightStage - leftStage);
         float s = clamp((wStage - PILL_BASE_WIDTH) / PILL_BASE_WIDTH, 0f, 1f);
         float hStage = PILL_BASE_HEIGHT * (1f - 0.1f * s);
-
-        float avgVel = 0.5f * (leftSpring.getVelocity() + rightSpring.getVelocity());
-        float sn = clamp(Math.abs(avgVel) / 7f, 0f, 1f);
-        float blurStage = 1.5f + 6.5f * sn;
+        float pillMidStage = 0.5f * (leftStage + rightStage);
 
         float pillLeftPx = stageXToPx(leftStage);
         float pillRightPx = stageXToPx(rightStage);
@@ -410,78 +408,45 @@ public class GlassTabBar extends FrameLayout implements Choreographer.FrameCallb
         pillRect.set(pillLeftPx, pillTopPx, pillRightPx, pillBottomPx);
         float pillRadiusPx = (hStage * 0.5f) * scale;
 
+        pillPaint.setShader(new LinearGradient(
+                pillRect.left, pillRect.top, pillRect.right, pillRect.top,
+                colorPillStart, colorPillEnd,
+                Shader.TileMode.CLAMP
+        ));
+        pillPaint.setShadowLayer(13.5f * scale, 0f, 3.2f * scale, colorPillGlow);
+        canvas.drawRoundRect(pillRect, pillRadiusPx, pillRadiusPx, pillPaint);
+
+        // 3. Kilau dimensi halus (top sheen) vertikal di dalam clip pill
+        sheenPaint.setShader(new LinearGradient(
+                0f, pillRect.top, 0f, pillRect.bottom,
+                new int[]{0x38FFFFFF, 0x00FFFFFF, 0x14000000},
+                new float[]{0f, 0.45f, 1f},
+                Shader.TileMode.CLAMP
+        ));
         pillPath.reset();
         pillPath.addRoundRect(pillRect, pillRadiusPx, pillRadiusPx, Path.Direction.CW);
-
         canvas.save();
         canvas.clipPath(pillPath);
-
-        // 2. Blur latar yang dipotong sesuai bentuk pill (Android 12 / API 31+ saja)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated() && blurRenderNodeObj instanceof RenderNode) {
-            RenderNode blurNode = (RenderNode) blurRenderNodeObj;
-            blurNode.setPosition(0, 0, w, h);
-            RecordingCanvas rc = blurNode.beginRecording(w, h);
-            rc.drawColor(colorBg);
-            rc.drawRoundRect(barRect, barRadiusPx, barRadiusPx, barFillPaint);
-            drawIcons(rc);
-            blurNode.endRecording();
-
-            float blurRadiusPx = Math.max(0.5f, blurStage * scale);
-            blurNode.setRenderEffect(RenderEffect.createBlurEffect(
-                    blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP
-            ));
-
-            canvas.drawColor(colorBg);
-            canvas.drawRenderNode(blurNode);
-        }
-
-        // 3. Tint horizontal glass_start -> glass_end
-        tintPaint.setShader(new LinearGradient(
-                pillRect.left, 0f, pillRect.right, 0f,
-                colorGlassStart, colorGlassEnd,
-                Shader.TileMode.CLAMP
-        ));
-        canvas.drawRect(pillRect, tintPaint);
-
-        // 4. Frost rgba(225, 225, 245, 0.14 * sn)
-        int frostAlpha = Math.round(255f * 0.14f * sn);
-        if (frostAlpha > 0) {
-            frostPaint.setColor(Color.argb(frostAlpha, 225, 225, 245));
-            canvas.drawRect(pillRect, frostPaint);
-        }
-
-        // 5. Gloss vertikal putih: alpha 0.50 di atas -> 0.06 di 55% -> 0.19 di bawah
-        glossPaint.setShader(new LinearGradient(
-                0f, pillRect.top, 0f, pillRect.bottom,
-                new int[]{
-                        Color.argb(Math.round(0.50f * 255f), 255, 255, 255),
-                        Color.argb(Math.round(0.06f * 255f), 255, 255, 255),
-                        Color.argb(Math.round(0.19f * 255f), 255, 255, 255)
-                },
-                new float[]{0f, 0.55f, 1f},
-                Shader.TileMode.CLAMP
-        ));
-        canvas.drawRect(pillRect, glossPaint);
-
+        canvas.drawRect(pillRect, sheenPaint);
         canvas.restore();
 
-        // 6. Garis tepi glass_rim, tebal 1.5 (satuan stage)
-        float strokePx = 1.5f * scale;
-        rimPaint.setStrokeWidth(strokePx);
-        float halfStroke = strokePx * 0.5f;
-        pillRect.inset(halfStroke, halfStroke);
-        canvas.drawRoundRect(pillRect, Math.max(0f, pillRadiusPx - halfStroke), Math.max(0f, pillRadiusPx - halfStroke), rimPaint);
+        // 4. Ikon tab di atas pill (transisi mulus #585E70 -> putih #FFFFFF)
+        drawIcons(canvas, pillMidStage);
 
         super.onDraw(canvas);
     }
 
-    private void drawIcons(Canvas targetCanvas) {
+    private void drawIcons(Canvas targetCanvas, float pillMidStage) {
         float halfIconPx = (ICON_SIZE * 0.5f) * scale;
         float cyPx = CENTER_Y * scale;
         for (int i = 0; i < TAB_COUNT; i++) {
             Drawable d = iconDrawables[i];
             if (d == null) continue;
-            float cxPx = stageXToPx(tabCenterXStage(i));
+            float tabStageX = tabCenterXStage(i);
+            float c = clamp(1f - Math.abs(pillMidStage - tabStageX) / ICON_MIX_DIST, 0f, 1f);
+            d.setTint(mixColor(colorIconInactive, colorIconActive, c));
+
+            float cxPx = stageXToPx(tabStageX);
             d.setBounds(
                     Math.round(cxPx - halfIconPx),
                     Math.round(cyPx - halfIconPx),
