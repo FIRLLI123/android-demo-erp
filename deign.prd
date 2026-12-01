@@ -1,0 +1,526 @@
+PRD KasirSel — UI POS Neumorphism (Android Java)
+Dec 1, 2026 · @pirli
+1. Ringkasan dan instruksi untuk AI
+Bangun UI aplikasi Android native (Java) untuk POS penjualan produk Telkomsel: Splash, Login, Dashboard, animasi loading, dan tab bar bergerak. Gayanya Neumorphism tema light versi lebih terang, yang sudah disetujui dari preview.
+Hal
+Isi
+Nama aplikasi
+KasirSel (nama sementara, bisa diganti)
+Tagline
+POS produk Telkomsel
+Pengguna
+Kasir outlet (asumsi)
+Tujuan fase ini
+UI dan animasi berjalan mulus dengan data contoh
+Aturan untuk AI yang mengerjakan:
+1.  Ikuti nilai warna, ukuran, durasi, teks, dan rumus di dokumen ini. Jangan menggantinya dengan gaya sendiri.
+2.  Kerjakan hanya scope di bagian 2. Jangan menambah fitur, layar, atau library tanpa diminta.
+3.  Urutan kerja: token warna → komponen Neumorphism → loading → tab bar → Splash → Login → Dashboard.
+4.  Satuan: angka layar memakai dp, teks memakai sp, dengan acuan lebar layar 340 dp. Khusus tab bar memakai satuan stage (bagian 6).
+5.  Jangan memakai logo atau aset merek resmi Telkomsel.
+6.  Selesai jika semua kriteria di bagian 7 terpenuhi.
+2. Scope dan keputusan desain
+Fase ini hanya UI dan interaksi di perangkat, tanpa server.
+Masuk scope
+No
+Fitur
+Isi
+1
+Splash Screen
+Logo timbul, judul muncul, loading tiga titik
+2
+Login
+ID kasir, PIN 6 digit, lihat/sembunyikan PIN, validasi, loading di tombol
+3
+Dashboard: Beranda
+Sapaan, keluar, kartu penjualan, 6 menu produk, 3 transaksi terakhir
+4
+Dashboard: Statistik
+Grafik batang omzet 7 hari, produk terlaris
+5
+Dashboard: Notifikasi
+3 notifikasi contoh
+6
+Dashboard: Profil
+Avatar, nama kasir, outlet, shift, printer struk
+7
+Animasi loading
+Tiga titik dan skeleton shimmer
+8
+Tab bar motion
+Pill kaca dengan dua pegas, melar, memburam saat bergerak
+Di luar scope
+• Backend, autentikasi asli, penyimpanan sesi, dan database.
+• Alur transaksi, pembayaran, cetak struk, dan koneksi printer Bluetooth.
+• Halaman detail untuk 6 menu produk (cukup pesan "segera hadir").
+• Dark mode dan push notification.
+• Efek pembesaran lensa pada pill.
+• Putar otomatis tab seperti video 12 detik (hanya referensi di bagian 6).
+Keputusan yang sudah disepakati
+Topik
+Keputusan
+Gaya
+Neumorphism
+Tema
+Light, versi lebih terang. Dark tidak dipakai
+Warna aksen
+Marun dan hitam, secukupnya, tidak dominan
+Porsi marun
+Ikon, tombol utama, garis aksen, loading, grafik, tint pill
+Porsi hitam
+Teks, ikon tab bar, kartu penjualan
+Tab
+Beranda, Statistik, Notifikasi, Profil
+Motion tab bar
+Sudah disetujui seperti di preview
+3. Spesifikasi teknis
+Aplikasi memakai Java dan layout XML, tanpa library pihak ketiga, tanpa Kotlin dan Jetpack Compose.
+Item
+Nilai
+IDE
+Android Studio
+Package / applicationId
+com.kasirsel.app
+minSdk / targetSdk / compileSdk
+28 / 35 / 35
+Android Gradle Plugin / Gradle
+8.13.0 / 8.13
+Java
+17
+Tema dasar
+android:Theme.Material.Light.NoActionBar
+Font
+Bawaan sistem. Judul memakai sans-serif-medium
+Versi
+versionName 1.0, versionCode 1
+Struktur file:
+app/src/main/
+  java/com/kasirsel/app/
+    SplashActivity.java
+    LoginActivity.java
+    DashboardActivity.java
+    widget/
+      NeuLayout.java
+      DotsLoadingView.java
+      SkeletonView.java
+      SpringValue.java
+      GlassTabBar.java
+  res/
+    layout/  activity_splash.xml, activity_login.xml, activity_dashboard.xml
+    values/  colors.xml, strings.xml, attrs.xml, themes.xml
+    values-v31/themes.xml
+    drawable/  ikon vector
+    mipmap-anydpi-v26/  ikon launcher
+  AndroidManifest.xml
+Perilaku umum:
+• Status bar dan navigation bar sewarna background, dengan ikon gelap.
+• Konten aman dari area system bar (edge-to-edge di Android 15) dan keyboard (adjustResize).
+• Splash sistem Android 12+ memakai warna background dan ikon transparan.
+• Layout bisa di-scroll di layar pendek.
+• Rotasi layar mempertahankan tab aktif dan tidak mengulang skeleton.
+• Semua callback tertunda dan animator dibatalkan saat Activity dihancurkan.
+• Area sentuh minimal 48 dp. Tombol ikon dan tab punya contentDescription.
+Catatan: project awal KasirSel.zip masih memakai warna lama dan beberapa ukurannya berbeda. Jika dipakai sebagai titik awal, dokumen ini yang berlaku.
+4. Design token dan komponen Neumorphism
+Permukaan dan background berwarna sama. Kedalaman hanya dibentuk oleh dua bayangan: terang di kiri atas, gelap di kanan bawah.
+Warna
+Token
+Nilai
+Dipakai untuk
+bg
+#F1F3F8
+Background dan permukaan
+shadow_light
+#FFFFFF
+Bayangan terang
+shadow_dark
+#CFD5E2
+Bayangan gelap
+ink
+#23252E
+Teks utama, ikon tab
+text_secondary
+#585E70
+Keterangan
+maroon
+#A0243C
+Aksen dan tombol utama
+maroon_pressed
+#821D31
+Tombol utama saat ditekan
+card_dark
+#2D303B
+Kartu penjualan
+card_dark_caption
+#D6D8E0
+Keterangan di kartu gelap
+skeleton
+#E3E7F0
+Skeleton dan jalur grafik
+success
+#1F6B45
+Nilai positif
+white
+#FFFFFF
+Teks di marun dan kartu gelap
+glass_start
+#21A0243C
+Tint pill kiri
+glass_end
+#2E2D303B
+Tint pill kanan
+glass_rim
+#66A0243C
+Garis tepi pill
+Tipografi
+Peran
+Ukuran
+Gaya
+Nama aplikasi (Splash)
+26 sp
+Medium
+Judul Login
+22 sp
+Medium
+Angka penjualan
+28 sp
+Medium
+Sapaan dan judul halaman
+20 sp
+Medium
+Judul bagian
+17 sp
+Medium
+Tombol utama
+15 sp
+Medium
+Isi, judul baris, input
+14 sp
+Regular, nilai di kanan Medium
+Info kartu penjualan
+13 sp
+Regular
+Keterangan
+12 sp
+Regular
+Label menu produk
+11 sp
+Regular, satu baris
+Komponen NeuLayout
+Satu kontainer custom (turunan LinearLayout) dengan atribut neuStyle, neuRadius, neuDepth. Angka bayangan di tabel adalah offset x/y dan blur gaya CSS dari preview.
+Varian
+Isi
+Bayangan
+setShadowLayer (radius, offset)
+Radius sudut
+raised
+bg
+Luar, 5 dp, blur 12
+±10 dp, 5 dp
+18 dp
+inset
+bg
+Dalam, 4 dp, blur 8
+±6 dp, 4 dp
+16 dp
+accent
+maroon
+Luar, sama dengan raised
+±10 dp, 5 dp
+18 dp
+dark
+card_dark
+Luar, sama dengan raised
+±10 dp, 5 dp
+24 dp
+Logo Splash
+bg
+Luar, 8 dp, blur 18
+±15 dp, 8 dp
+40 dp
+• Gunakan Paint.setShadowLayer (didukung hardware canvas sejak API 28). Jangan memakai elevation.
+• Bayangan digambar di dalam batas view: sisakan ruang 2,5 × offset di tiap sisi (12,5 dp untuk raised). Ruang ini menggantikan margin di bagian 5, boleh disetel 10–12,5 dp.
+• Ukuran kartu dan tombol di bagian 5 adalah ukuran bidang yang terlihat, di luar ruang bayangan.
+• Inset: clip ke rounded rect, lalu gambar ring di luar bidang yang melempar bayangan ke dalam.
+• State ditekan (tambahan, tidak tampil di preview): raised menjadi inset; accent menjadi maroon_pressed.
+5. Spesifikasi layar
+Alurnya: Splash (2.000 ms) → Login → loading tombol (1.800 ms) → skeleton (1.800 ms) → Dashboard. Tombol Keluar kembali ke Login dengan form kosong. Splash dan Login ditutup setelah dilewati, jadi tombol Back di Login atau Dashboard keluar aplikasi.
+5.1 Splash
+Semua elemen di tengah layar, vertikal.
+Elemen
+Ukuran
+Animasi
+Kotak logo
+124×124 dp, radius 40
+Bayangan 0 → penuh (8 dp, blur 18), 1.100 ms, ease-out
+Ikon logo
+64 dp, marun, di tengah kotak
+Diam
+"KasirSel" + tagline
+Jarak atas 12 dp
+Fade dan naik 20 dp, tunda 500 ms, durasi 600 ms
+Loading tiga titik
+Jarak atas 46 dp
+Berulang
+Pindah ke Login setelah 2.000 ms. Timer berhenti jika aplikasi ke background dan mulai lagi saat kembali.
+5.2 Login
+Padding layar 20 dp, konten di tengah secara vertikal, urut dari atas:
+1.  Kotak logo raised 84×84 dp, radius 30, ikon 44 dp.
+2.  Judul "Masuk ke kasir", jarak atas 18 dp, rata tengah.
+3.  Keterangan "Gunakan akun outlet kamu.", jarak bawah 18 dp.
+4.  Input ID kasir: inset, tinggi 50 dp, padding samping 18 dp, ikon user marun 20 dp, jarak ikon–teks 12 dp, margin 10×12 dp.
+5.  Input PIN: gaya sama, ikon gembok marun, tombol mata (ikon hitam 20 dp) di kanan.
+6.  Pesan error: 12 sp marun, tinggi minimal 18 dp agar layout tidak melompat, indent 16 dp.
+7.  Tombol "Masuk": accent, tinggi 54 dp, lebar penuh, teks putih.
+Kondisi
+Perilaku
+Input ID
+Teks tanpa saran, tombol keyboard Next
+Input PIN
+Angka tersembunyi, maksimal 6, tombol keyboard Done langsung submit
+Tombol mata
+Menampilkan atau menyembunyikan PIN, ikon berubah, kursor tetap
+ID kosong (setelah trim)
+Error "Isi ID kasir dulu."
+PIN bukan 6 digit
+Error "PIN harus 6 digit."
+Mengetik ulang
+Error hilang
+Valid
+Teks tombol diganti titik putih, input dan tombol nonaktif, 1.800 ms, buka Dashboard
+Login bersifat demo: ID apa saja dan PIN 6 digit apa saja diterima. Beri komentar TODO untuk request server.
+5.3 Dashboard
+Area konten bisa di-scroll (padding samping 8 dp, bawah 12 dp), tab bar menetap di bawah. Kartu memakai margin 10 dp dan padding 14 dp kecuali disebut lain. Pindah tab: konten baru fade dan naik 20 dp selama 280 ms, scroll kembali ke atas.
+Beranda
+Urutan
+Elemen
+Spesifikasi
+1
+Header
+"Halo, {ID kasir}" 20 sp (satu baris, ellipsis), "Outlet Demo" di bawahnya. Padding atas 12, kiri 14 dp
+2
+Tombol Keluar
+Raised 48×48 dp, radius 18, ikon marun 20 dp, di kanan header
+3
+Kartu penjualan
+Dark, radius 24, padding 20 dp: label, angka, garis marun 36×3 dp (jarak 10 dp), baris transaksi (kiri) dan saldo (kanan)
+4
+Judul "Produk"
+Margin atas 8, kiri 14 dp
+5
+Menu produk
+Grid 3×2, lebar sama rata, tinggi 84 dp, margin 9 dp, ikon marun 26 dp, label jarak 8 dp
+6
+Judul "Transaksi terakhir"
+Margin 4×14 dp
+7
+3 baris transaksi
+Kiri: judul dan keterangan. Kanan: nominal
+Tap menu produk menampilkan Toast "Menu {nama} segera hadir".
+Statistik
+• Header halaman: judul 20 sp dan keterangan, padding atas 14, samping 14, bawah 4 dp.
+• Kartu "Omzet harian" padding 18 dp berisi 7 baris (padding vertikal 7 dp): label hari lebar 34 dp, jalur batang tinggi 9 dp warna skeleton dengan isi marun sesuai persen, nilai lebar 54 dp rata kanan.
+• Satu baris kartu "Produk terlaris".
+Notifikasi
+Header halaman, lalu 3 baris kartu. Nilai "+ 2 jt" berwarna success, "Sisa 5" marun, "Selesai" hitam.
+Profil
+Header halaman, kartu rata tengah berisi avatar inset bulat 80 dp (ikon user hitam 38 dp), nama kasir 17 sp, dan outlet. Di bawahnya baris Shift dan Printer struk.
+6. Animasi loading dan motion tab bar
+Ada dua loading dan satu motion tab bar; semuanya digambar dengan custom View.
+6.1 Loading tiga titik (DotsLoadingView)
+• Ukuran view 64×20 dp. Tiga titik diameter 10 dp, jarak antar tepi 9 dp.
+• Siklus 900 ms ease-in-out, titik ke-2 dan ke-3 tertunda 150 ms dan 300 ms.
+• Skala 0,55 → 1 → 0,55; opasitas 0,4 → 1 → 0,4.
+• Marun di Splash, putih di tombol Login.
+• Animasi berhenti saat view tidak terlihat.
+6.2 Skeleton shimmer (SkeletonView)
+Tampil 1.800 ms saat Dashboard pertama dibuka. Padding 24 dp atas-bawah, 14 dp samping, radius 16 dp.
+Blok
+Ukuran
+Baris 1
+Lebar 55%, tinggi 20 dp
+Baris 2
+Lebar 40%, tinggi 14 dp, jarak atas 12, bawah 28 dp
+Kartu
+Lebar penuh, tinggi 130 dp
+Grid 3×2
+Tinggi 80 dp, jarak 16 dp, margin vertikal 26 dp
+Baris akhir
+Lebar penuh, tinggi 56 dp
+Kilau putih di atas warna skeleton bergerak horizontal, 1.200 ms, linear, berulang. Tab bar tetap tampil dan bisa disentuh; konten tab terpilih muncul setelah skeleton selesai.
+6.3 Tab bar (GlassTabBar): geometri
+Semua angka dalam satuan stage berukuran 470×108. Skala = lebar view ÷ 470 (dibatasi maksimal setara 480 dp, lalu di tengah). Tinggi view = 108 × skala.
+Elemen
+Nilai
+Bar
+x 30–440, tinggi 84, radius 42, pusat y 54, raised (bayangan 5, blur 12)
+Batas pill
+x 38–432
+Pill diam
+86×64, radius = tinggi ÷ 2
+Pusat tab 0–3
+81 · 183,67 · 286,33 · 389
+Ikon
+32, warna ink, diam di tempat, urutan: home, chart, bell, user
+Area sentuh
+96×84 per tab
+Indikator tab aktif hanya pill; ikon tidak berubah warna dan tidak ada label teks. Ikon, label aksesibilitas, warna, dan parameter pegas ditulis sebagai konstanta atau resource agar mudah dikustom nanti.
+6.4 Tab bar: gerak
+Dua ujung pill punya pegas teredam sendiri pada posisi tab (indeks pecahan 0–3). Ujung depan adalah sisi arah gerak.
+Pegas
+ω (rad/s)
+Damping ratio
+Setara stiffness
+Depan
+19
+0,55
+361
+Belakang
+11
+0,72
+121
+X(p)      = 81 + p * 308 / 3
+left      = max(38,  X(posKiri)  - 43)
+right     = min(432, X(posKanan) + 43)
+w         = right - left
+s         = clamp((w - 86) / 86, 0, 1)
+h         = 64 * (1 - 0.1 * s)
+y pusat   = 54
+sn        = clamp(abs((velKiri + velKanan) / 2) / 7, 0, 1)   // vel: tab per detik
+blur      = 1.5 + 6.5 * sn                                    // satuan stage
+Solusi pegas eksak per frame (dt dalam detik, dibatasi 0,064):
+x  = value - target
+wd = w * sqrt(1 - z*z)
+e  = exp(-z * w * dt)
+B  = (velocity + z * w * x) / wd
+c  = cos(wd * dt);  n = sin(wd * dt)
+value    = target + e * (x * c + B * n)
+velocity = e * ((B * wd - z * w * x) * c - (x * wd + z * w * B) * n)
+• Tab disentuh saat pill masih bergerak: ganti target saja, posisi dan kecepatan diteruskan.
+• Menyentuh tab aktif tidak melakukan apa pun.
+• Berhenti jika selisih posisi < 0,001 dan kecepatan < 0,01, lalu snap ke target.
+6.5 Tab bar: lapisan kaca
+Gambar berurutan dari bawah:
+1.  Bar dan ikon.
+2.  Blur latar yang dipotong sesuai bentuk pill, sebesar blur × skala.
+3.  Tint horizontal glass_start → glass_end.
+4.  Frost rgba(225,225,245, 0.14 × sn).
+5.  Gloss vertikal putih: alpha 0,50 di atas → 0,06 di 55% → 0,19 di bawah.
+6.  Garis tepi glass_rim, tebal 1,5.
+Hasilnya: berembun saat bergerak dan jernih saat mendarat.
+Blur memakai RenderNode + RenderEffect di Android 12 (API 31) ke atas. Di bawah itu lapisan 2 dilewati. Radius RenderEffect tidak identik dengan blur CSS di preview, jadi sesuaikan secara visual di perangkat.
+6.6 Referensi spesifikasi asli
+Teks asli dari pemilik produk. Bagian 6.3–6.5 adalah adaptasinya ke tema light dan menang jika berbeda: latar #13131C, tinggi 222, pusat y 148, sudut stage 40, dan putar otomatis tidak dipakai.
+Basics: stage 470×222px, background #13131C, all coordinates in px from the stage's top-left, everything clipped to the stage (top corners rounded 40px). It plays by itself in a seamless loop. T = seconds since the video start (12s video). u = (T + 0.25) mod 4 (the first frame is already 0.25s after a tap). A tap every second at u = 0, 1, 2, 3 (video T = 0.75, 1.75, 2.75 …), selecting the tabs SEL = [3, 1, 2, 0] (tab 0 = leftmost): lastTap(u): k = floor(u), dt = u − k (seconds since the last tap), to = SEL[k], from = SEL[(k+3) mod 4]. So the moves are 3, 2, 1, 2 tabs long.
+
+A frosted glass pill whose two ends spring separately, so it stretches while it travels; it frosts over while moving and clears when it lands.
+- Leading end spring springF(19, 0.55), trailing end springF(11, 0.72) (the leading end is the side it moves toward). Left x = max(38, tab x(left position) − 43), right x = min(432, tab x(right position) + 43); w = right − left; s = clamp((w − 86)/86); height h = 64·(1 − 0.1s). Center = middle of the two ends, y 148; lens center = the same point.
+- Speed sn = clamp(|average of the two velAt values| / 7). glass blur = 1.5 + 6.5·sn; frost: right after the horizontal tint and before the vertical gloss, fill the box with rgba(225,225,245, 0.14·sn). Fixed icons.
+7. Teks, data contoh, ikon, dan kriteria selesai
+Semua teks berbahasa Indonesia dan semua angka adalah data contoh.
+Teks (strings.xml)
+Kunci
+Teks
+app_name
+KasirSel
+tagline
+POS produk Telkomsel
+tab_home, tab_stats, tab_notif, tab_profile
+Beranda, Statistik, Notifikasi, Profil
+login_title
+Masuk ke kasir
+login_sub
+Gunakan akun outlet kamu.
+hint_user, hint_pin
+ID kasir, PIN 6 digit
+btn_login
+Masuk
+show_pin
+Tampilkan atau sembunyikan PIN
+error_user
+Isi ID kasir dulu.
+error_pin
+PIN harus 6 digit.
+greeting
+Halo, %1$s
+coming_soon
+Menu %1$s segera hadir
+logout
+Keluar
+loading
+Memuat
+Data contoh
+Kartu penjualan: "Penjualan hari ini", Rp 1.250.000, 32 transaksi, Saldo Rp 3.480.000. Outlet: "Outlet Demo". Nama kasir default: "Kasir".
+Bagian
+Judul
+Keterangan
+Nilai
+Transaksi
+Pulsa 50.000
+0812-0000-0001 • 14.10
+Rp 52.000
+Transaksi
+Paket data 15 GB
+0813-0000-0002 • 13.42
+Rp 85.000
+Transaksi
+Kartu perdana
+Tunai • 11.05
+Rp 25.000
+Statistik
+Produk terlaris
+Minggu ini
+Paket data
+Notifikasi
+Saldo deposit masuk
+Hari ini, 09.00
++ 2 jt
+Notifikasi
+Stok perdana menipis
+Hari ini, 08.15
+Sisa 5
+Notifikasi
+Tutup kasir berhasil
+Kemarin, 21.00
+Selesai
+Profil
+Shift
+Jadwal hari ini
+Pagi
+Profil
+Printer struk
+Bluetooth
+Belum ada
+Header halaman: Statistik / "Data contoh 7 hari terakhir", Notifikasi / "Data contoh", Profil / "Akun kasir".
+Omzet harian (hari, panjang batang, nilai): Rab 52% 780 rb · Kam 63% 945 rb · Jum 80% 1,2 jt · Sab 100% 1,5 jt · Min 88% 1,32 jt · Sen 60% 900 rb · Sel 83% 1,25 jt.
+Menu produk berurutan: Pulsa, Paket data, Perdana, Voucher, Tagihan Halo, Orbit.
+Ikon
+Vector drawable viewport 24×24, tanpa isi, garis 1,8 dengan ujung dan sambungan bulat.
+ic_home     M4,11 L12,4 L20,11 M6,10 V20 H18 V10 M10,20 V14 H14 V20
+ic_chart    M5,20 V12 M12,20 V5 M19,20 V9
+ic_bell     M6,17 V11 C6,7 8.5,5 12,5 S18,7 18,11 V17 Z M4,17 H20 M10,20 H14
+ic_user     M12,4 a4,4 0 1 1 0,8 a4,4 0 1 1 0,-8 Z M5,20 C5,16.5 8,15 12,15 S19,16.5 19,20
+ic_lock     M6,11 H18 V20 H6 Z M8,11 V8 C8,2.8 16,2.8 16,8 V11
+ic_eye      M3,12 C6,6.5 18,6.5 21,12 C18,17.5 6,17.5 3,12 Z M12,9.5 c3.3,0 3.3,5 0,5 s-3.3,-5 0,-5 Z
+ic_eye_off  ic_eye + M4,4 L20,20
+ic_logout   M10,5 H5 V19 H10 M10,12 H20 M16,8 L20,12 L16,16
+ic_logo     M5,3 H19 V21 L16,19 L14,21 L12,19 L10,21 L8,19 L5,21 Z M9,8 H15 M9,12 H15
+ic_pulsa    M8,3 H16 V21 H8 Z M11,18 H13
+ic_data     M4,9 C8.5,4.5 15.5,4.5 20,9 M7,13 C10,10 14,10 17,13 M12,17.5 v0.1
+ic_perdana  M6,3 H14 L18,7 V21 H6 Z M9,12 H15 V18 H9 Z
+ic_voucher  M3,7 H21 V10 C18.5,10 18.5,14 21,14 V17 H3 V14 C5.5,14 5.5,10 3,10 Z M14,9 V15
+ic_halo     M6,3 H18 V21 H6 Z M9,8 H15 M9,12 H15 M9,16 H12
+ic_orbit    M5,14 H19 V20 H5 Z M8,14 V6 M16,14 V6 M8,17 h0.1
+Ikon launcher adaptif: ic_logo marun (inset 28%) di atas background bg.
+Kriteria selesai
+[ ] Project lolos Gradle Sync dan berjalan di Android 9 (API 28) sampai Android 15.
+[ ] Warna sama persis dengan tabel di bagian 4 dan bayangan tidak terpotong.
+[ ] Splash berpindah otomatis ke Login setelah 2 detik dengan logo timbul.
+[ ] Semua kondisi di tabel Login berjalan.
+[ ] Loading tombol dan skeleton tampil sesuai durasi.
+[ ] Keempat tab, tombol Keluar, dan Toast menu berfungsi.
+[ ] Pill melar saat berpindah, berembun saat bergerak, jernih saat mendarat, dan tidak keluar dari x 38–432.
+[ ] Lebar pill maksimum dari posisi diam pada 60 fps sekitar 233 (lompat 3 tab), 184 (2 tab), 135 (1 tab), toleransi ±4.
+[ ] Tap cepat berturut-turut tidak membuat pill meloncat.
+[ ] Blur tampil di API 31+; di bawahnya tidak crash.
+[ ] Tata letak rapi di lebar 320–430 dp dan saat keyboard muncul.
