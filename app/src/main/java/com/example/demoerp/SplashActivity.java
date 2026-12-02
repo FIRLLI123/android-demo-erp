@@ -38,9 +38,9 @@ import com.example.demoerp.widget.WindowHelper;
  */
 public class SplashActivity extends Activity {
 
-    // Skala waktu acuan timeline (0..3600) & durasi putar nyata (diperlambat ke 7.000 ms agar tiap tahap lebih santai)
+    // Skala waktu acuan timeline (0..3600) & durasi putar nyata (4.200 ms agar responsif namun tiap tahap tetap terbaca)
     private static final float TIMELINE_SPAN_MS = 3600f;
-    private static final long PLAYBACK_DURATION_MS = 7000L;
+    private static final long PLAYBACK_DURATION_MS = 4200L;
     private static final long REDUCED_MOTION_DELAY_MS = 1000L;
     private static final int CARD_COUNT = 3;
 

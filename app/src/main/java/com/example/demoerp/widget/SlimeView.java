@@ -96,7 +96,7 @@ public class SlimeView extends View {
     private double modeStartS = 0.0;
     private float st = 0f, sv = 0f;
     private float lx = 0f, ly = 0f;
-    private float arms = 0f, peekV = 0f;
+    private float arms = 0f, peekV = 0f, userPeek = 0f;
     private float moodErr = 0f, moodOk = 0f;
     private float shakeX = 0f, tilt = 0f, jumpY = 0f, jst = 0f;
     private double nextBlinkS = 0.0, blinkStartS = -100.0;
@@ -330,6 +330,7 @@ public class SlimeView extends View {
             ly = ty;
             arms = mode == MODE_PASS ? 1f : 0f;
             peekV = (peek && mode == MODE_PASS) ? 1f : 0f;
+            userPeek = mode == MODE_USER ? 0.5f : 0f;
             moodErr = mode == MODE_ERROR ? 1f : 0f;
             moodOk = mode == MODE_SUCCESS ? 1f : 0f;
             st = 0f;
@@ -348,6 +349,9 @@ public class SlimeView extends View {
         float armT = mode == MODE_PASS ? 1f : 0f;
         arms += (armT - arms) * (1f - (float) Math.exp(-dt * (armT > arms ? 13f : 8f)));
         peekV += (((peek && mode == MODE_PASS) ? 1f : 0f) - peekV) * (1f - (float) Math.exp(-dt * 10f));
+        boolean typingUser = mode == MODE_USER && (nowS - lastTypeS < 0.85);
+        float userPeekT = mode == MODE_USER ? (typingUser ? 1f : 0.45f) : 0f;
+        userPeek += (userPeekT - userPeek) * (1f - (float) Math.exp(-dt * (typingUser ? 9f : 5f)));
         moodErr += ((mode == MODE_ERROR ? 1f : 0f) - moodErr) * (1f - (float) Math.exp(-dt * 5f));
         moodOk += ((mode == MODE_SUCCESS ? 1f : 0f) - moodOk) * (1f - (float) Math.exp(-dt * 6f));
 
@@ -362,7 +366,10 @@ public class SlimeView extends View {
         } else {
             float k = Math.max(0f, 1f - dt * 10f);
             shakeX *= k;
-            tilt *= k;
+            float tiltTarget = userPeek > 0.01f
+                    ? userPeek * (float) Math.tanh(lx * 2.5 - 0.5) * 0.16f
+                    : 0f;
+            tilt += (tiltTarget - tilt) * (1f - (float) Math.exp(-dt * 7f));
         }
 
         jumpY = 0f;
@@ -507,20 +514,22 @@ public class SlimeView extends View {
         float baseY = getHeight() - dp(BOTTOM_PAD_DP);
 
         float breath = animEnabled ? 0.022f * (float) Math.sin(t * 2.3f) : 0f;
-        float stt = st + jst + breath;
+        float stt = st + jst + breath + userPeek * 0.035f;
         float sx = 1f - stt * 0.6f;
         float sy = 1f + stt;
+        float leanX = mode == MODE_ERROR ? 0f : tilt * 14f;
 
         // bayangan lantai
         float sa = 0.24f * (1f - clamp(jumpY / 60f, 0f, 0.8f));
         shadowPaint.setColor((Math.round(sa * 255f) << 24) | 0x005A0F23);
         float srx = A * 0.92f * (1f - jumpY / 130f) * d;
         float sry = 6.5f * (1f - jumpY / 150f) * d;
-        rect.set(cx + shakeX * 0.6f * d - srx, baseY + 3f * d - sry, cx + shakeX * 0.6f * d + srx, baseY + 3f * d + sry);
+        float shCx = cx + (shakeX * 0.6f + leanX * 0.5f) * d;
+        rect.set(shCx - srx, baseY + 3f * d - sry, shCx + srx, baseY + 3f * d + sry);
         canvas.drawOval(rect, shadowPaint);
 
         canvas.save();
-        canvas.translate(cx + shakeX * d, baseY - jumpY * d);
+        canvas.translate(cx + (shakeX + leanX) * d, baseY - jumpY * d);
         canvas.rotate((float) Math.toDegrees(tilt));
         canvas.scale(d * sx, d * sy);
 
@@ -588,6 +597,10 @@ public class SlimeView extends View {
             float cy2 = EYE_Y + 1f;
             float hx = rx + (cx2 - rx) * e;
             float hy = ry + (cy2 - ry) * e;
+            if (userPeek > 0.01f && s * tilt > 0f) {
+                hy -= Math.abs(tilt) * 28f * userPeek;
+                hx -= s * Math.abs(tilt) * 14f * userPeek;
+            }
             if (s < 0) {
                 hx -= peekV * hr * 1.6f;
                 hy += peekV * hr * 0.6f;
