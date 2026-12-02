@@ -29,7 +29,7 @@
             android:clipToPadding="false"
             android:importantForAccessibility="no">
 
-            <!-- Kartu 1: Perdana (permukaan 64x84 dp + ruang bayangan) -->
+            <!-- Kartu 1: Perdana (gradien merah Opsi 2 + ikon putih) -->
             <com.example.demoerp.widget.NeuLayout
                 android:id="@+id/splashCard1"
                 android:layout_width="86dp"
@@ -39,16 +39,17 @@
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 app:neuRadius="16dp"
-                app:neuStyle="raised">
+                app:neuStyle="gradient">
 
                 <ImageView
                     android:layout_width="30dp"
                     android:layout_height="30dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_perdana" />
+                    android:src="@drawable/ic_perdana"
+                    android:tint="@color/white" />
             </com.example.demoerp.widget.NeuLayout>
 
-            <!-- Kartu 2: Voucher (permukaan 64x84 dp + ruang bayangan) -->
+            <!-- Kartu 2: Voucher (gradien merah Opsi 2 + ikon putih) -->
             <com.example.demoerp.widget.NeuLayout
                 android:id="@+id/splashCard2"
                 android:layout_width="86dp"
@@ -58,16 +59,17 @@
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 app:neuRadius="16dp"
-                app:neuStyle="raised">
+                app:neuStyle="gradient">
 
                 <ImageView
                     android:layout_width="30dp"
                     android:layout_height="30dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_voucher" />
+                    android:src="@drawable/ic_voucher"
+                    android:tint="@color/white" />
             </com.example.demoerp.widget.NeuLayout>
 
-            <!-- Kartu 3: Orbit (permukaan 64x84 dp + ruang bayangan) -->
+            <!-- Kartu 3: Orbit (gradien merah Opsi 2 + ikon putih) -->
             <com.example.demoerp.widget.NeuLayout
                 android:id="@+id/splashCard3"
                 android:layout_width="86dp"
@@ -77,16 +79,17 @@
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 app:neuRadius="16dp"
-                app:neuStyle="raised">
+                app:neuStyle="gradient">
 
                 <ImageView
                     android:layout_width="30dp"
                     android:layout_height="30dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_orbit" />
+                    android:src="@drawable/ic_orbit"
+                    android:tint="@color/white" />
             </com.example.demoerp.widget.NeuLayout>
 
-            <!-- Logo di atas kartu: permukaan 124x124 dp + ruang bayangan 20 dp tiap sisi = 164x164 dp -->
+            <!-- Logo di atas kartu: gradien merah Opsi 2 + ikon putih -->
             <FrameLayout
                 android:id="@+id/splashLogoWrapper"
                 android:layout_width="164dp"
@@ -105,13 +108,14 @@
                     android:gravity="center"
                     android:importantForAccessibility="no"
                     app:neuRadius="40dp"
-                    app:neuStyle="logo">
+                    app:neuStyle="gradient_logo">
 
                     <ImageView
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_logo" />
+                        android:src="@drawable/ic_logo"
+                        android:tint="@color/white" />
                 </com.example.demoerp.widget.NeuLayout>
 
                 <!-- Overlay kilau pada bidang permukaan logo 124x124 dp -->

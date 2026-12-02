@@ -22,7 +22,7 @@ if errorlevel 1 (
 )
 
 echo [3/3] Membuka aplikasi WAHANA POS di MuMu Player...
-"%SDK_ADB%" -s %MUMU_ADDR% shell am start -n com.example.demoerp/.SplashActivity
+"%SDK_ADB%" -s %MUMU_ADDR% shell am start --activity-clear-task -n com.example.demoerp/.SplashActivity
 
 echo.
 echo [SELESAI] WAHANA POS sudah berjalan di MuMu Player!

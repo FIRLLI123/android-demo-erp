@@ -7,6 +7,8 @@
             <enum name="accent" value="2" />
             <enum name="dark" value="3" />
             <enum name="logo" value="4" />
+            <enum name="gradient" value="5" />
+            <enum name="gradient_logo" value="6" />
         </attr>
         <attr name="neuRadius" format="dimension" />
         <attr name="neuDepth" format="dimension" />

@@ -3,9 +3,11 @@ package com.example.demoerp.widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.widget.LinearLayout;
@@ -13,7 +15,7 @@ import android.widget.LinearLayout;
 import com.example.demoerp.R;
 
 /**
- * Kontainer custom Neumorphism (raised, inset, accent, dark, logo)
+ * Kontainer custom Neumorphism (raised, inset, accent, dark, logo, gradient, gradient_logo)
  * menggunakan Paint.setShadowLayer pada hardware canvas (API 28+).
  */
 public class NeuLayout extends LinearLayout {
@@ -23,6 +25,10 @@ public class NeuLayout extends LinearLayout {
     public static final int STYLE_ACCENT = 2;
     public static final int STYLE_DARK = 3;
     public static final int STYLE_LOGO = 4;
+    public static final int STYLE_GRADIENT = 5;
+    public static final int STYLE_GRADIENT_LOGO = 6;
+
+    private static final int COLOR_ACCENT_END = 0xFFD62B38;
 
     private int neuStyle = STYLE_RAISED;
     private float cornerRadiusPx;
@@ -39,13 +45,19 @@ public class NeuLayout extends LinearLayout {
     private int colorMaroon;
     private int colorMaroonPressed;
     private int colorCardDark;
+    private int colorPillStart;
+    private int colorPillEnd;
+    private int colorPillGlow;
 
     private final Paint lightShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint darkShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint surfacePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint insetRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final RectF surfaceRect = new RectF();
+    private final RectF rimRect = new RectF();
     private final Path clipPath = new Path();
     private final Path ringPath = new Path();
 
@@ -70,6 +82,9 @@ public class NeuLayout extends LinearLayout {
         colorMaroon = context.getColor(R.color.maroon);
         colorMaroonPressed = context.getColor(R.color.maroon_pressed);
         colorCardDark = context.getColor(R.color.card_dark);
+        colorPillStart = context.getColor(R.color.pill_start);
+        colorPillEnd = context.getColor(R.color.pill_end);
+        colorPillGlow = context.getColor(R.color.pill_glow);
 
         basePadLeft = super.getPaddingLeft();
         basePadTop = super.getPaddingTop();
@@ -92,6 +107,8 @@ public class NeuLayout extends LinearLayout {
         }
 
         surfacePaint.setStyle(Paint.Style.FILL);
+        sheenPaint.setStyle(Paint.Style.FILL);
+        rimPaint.setStyle(Paint.Style.STROKE);
         lightShadowPaint.setStyle(Paint.Style.FILL);
         darkShadowPaint.setStyle(Paint.Style.FILL);
         insetRingPaint.setStyle(Paint.Style.FILL);
@@ -106,8 +123,10 @@ public class NeuLayout extends LinearLayout {
             case STYLE_DARK:
                 return 24f;
             case STYLE_LOGO:
+            case STYLE_GRADIENT_LOGO:
                 return 40f;
             case STYLE_ACCENT:
+            case STYLE_GRADIENT:
             case STYLE_RAISED:
             default:
                 return 18f;
@@ -122,10 +141,12 @@ public class NeuLayout extends LinearLayout {
             case STYLE_INSET:
                 return dp(4f);
             case STYLE_LOGO:
+            case STYLE_GRADIENT_LOGO:
                 return dp(8f);
             case STYLE_RAISED:
             case STYLE_ACCENT:
             case STYLE_DARK:
+            case STYLE_GRADIENT:
             default:
                 return dp(5f);
         }
@@ -139,10 +160,12 @@ public class NeuLayout extends LinearLayout {
             case STYLE_INSET:
                 return dp(6f);
             case STYLE_LOGO:
+            case STYLE_GRADIENT_LOGO:
                 return dp(15f);
             case STYLE_RAISED:
             case STYLE_ACCENT:
             case STYLE_DARK:
+            case STYLE_GRADIENT:
             default:
                 return dp(10f);
         }
@@ -151,10 +174,9 @@ public class NeuLayout extends LinearLayout {
     private void updateGutterAndPadding() {
         if (neuStyle == STYLE_INSET) {
             gutterPx = 0;
-        } else if (neuStyle == STYLE_LOGO) {
-            gutterPx = Math.round(dp(20f)); // 2.5 * 8dp
+        } else if (neuStyle == STYLE_LOGO || neuStyle == STYLE_GRADIENT_LOGO) {
+            gutterPx = Math.round(dp(20f));
         } else {
-            // 10 - 12.5 dp sesuai PRD bagian 4; gunakan 10.5dp (~2.1x offset, menggantikan margin 10dp)
             float offset = getBaseOffsetPx();
             gutterPx = Math.round(offset * 2.2f);
         }
@@ -230,6 +252,8 @@ public class NeuLayout extends LinearLayout {
 
         if (neuStyle == STYLE_INSET || (neuStyle == STYLE_RAISED && activePress)) {
             drawInset(canvas, surfaceRect, cornerRadiusPx);
+        } else if (neuStyle == STYLE_GRADIENT || neuStyle == STYLE_GRADIENT_LOGO) {
+            drawGradientBox(canvas, surfaceRect, cornerRadiusPx);
         } else {
             drawOuter(canvas, surfaceRect, cornerRadiusPx, activePress);
         }
@@ -237,10 +261,55 @@ public class NeuLayout extends LinearLayout {
         super.onDraw(canvas);
     }
 
+    private void drawGradientBox(Canvas canvas, RectF rect, float radius) {
+        float offset = getBaseOffsetPx() * shadowProgress;
+        float blur = getBaseBlurPx() * shadowProgress;
+
+        if (shadowProgress > 0.01f && blur > 0.1f) {
+            lightShadowPaint.setColor(colorPillStart);
+            lightShadowPaint.setShadowLayer(blur * 0.9f, -offset * 0.7f, -offset * 0.7f, colorShadowLight);
+            canvas.drawRoundRect(rect, radius, radius, lightShadowPaint);
+
+            darkShadowPaint.setColor(colorPillStart);
+            darkShadowPaint.setShadowLayer(blur * 1.15f, 0f, offset * 0.85f, colorPillGlow);
+            canvas.drawRoundRect(rect, radius, radius, darkShadowPaint);
+        }
+
+        surfacePaint.setShader(new LinearGradient(
+                rect.left, rect.top, rect.right, rect.bottom,
+                colorPillStart, colorPillEnd,
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawRoundRect(rect, radius, radius, surfacePaint);
+        surfacePaint.setShader(null);
+
+        // Kilau atas tipis (top sheen) agar kotak gradien merah punya dimensi 3D
+        sheenPaint.setShader(new LinearGradient(
+                0f, rect.top, 0f, rect.bottom,
+                new int[]{0x38FFFFFF, 0x00FFFFFF, 0x14000000},
+                new float[]{0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.save();
+        clipPath.reset();
+        clipPath.addRoundRect(rect, radius, radius, Path.Direction.CW);
+        canvas.clipPath(clipPath);
+        canvas.drawRect(rect, sheenPaint);
+        canvas.restore();
+
+        float rimInset = dp(0.5f);
+        rimRect.set(rect.left + rimInset, rect.top + rimInset, rect.right - rimInset, rect.bottom - rimInset);
+        rimPaint.setColor(0x38FFFFFF);
+        rimPaint.setStrokeWidth(dp(1f));
+        canvas.drawRoundRect(rimRect, Math.max(0f, radius - rimInset), Math.max(0f, radius - rimInset), rimPaint);
+    }
+
     private void drawOuter(Canvas canvas, RectF rect, float radius, boolean activePress) {
         int fillColor;
+        boolean useAccentGrad = false;
         if (neuStyle == STYLE_ACCENT) {
             fillColor = activePress ? colorMaroonPressed : colorMaroon;
+            useAccentGrad = !activePress;
         } else if (neuStyle == STYLE_DARK) {
             fillColor = colorCardDark;
         } else {
@@ -256,12 +325,26 @@ public class NeuLayout extends LinearLayout {
             canvas.drawRoundRect(rect, radius, radius, lightShadowPaint);
 
             darkShadowPaint.setColor(fillColor);
-            darkShadowPaint.setShadowLayer(blur, offset, offset, colorShadowDark);
+            if (neuStyle == STYLE_ACCENT) {
+                darkShadowPaint.setShadowLayer(blur * 1.1f, 0f, offset * 0.85f, colorPillGlow);
+            } else {
+                darkShadowPaint.setShadowLayer(blur, offset, offset, colorShadowDark);
+            }
             canvas.drawRoundRect(rect, radius, radius, darkShadowPaint);
         }
 
-        surfacePaint.setColor(fillColor);
-        canvas.drawRoundRect(rect, radius, radius, surfacePaint);
+        if (useAccentGrad) {
+            surfacePaint.setShader(new LinearGradient(
+                    rect.left, rect.top, rect.right, rect.top,
+                    colorMaroon, COLOR_ACCENT_END,
+                    Shader.TileMode.CLAMP
+            ));
+            canvas.drawRoundRect(rect, radius, radius, surfacePaint);
+            surfacePaint.setShader(null);
+        } else {
+            surfacePaint.setColor(fillColor);
+            canvas.drawRoundRect(rect, radius, radius, surfacePaint);
+        }
     }
 
     private void drawInset(Canvas canvas, RectF rect, float radius) {
@@ -275,11 +358,9 @@ public class NeuLayout extends LinearLayout {
         clipPath.addRoundRect(rect, radius, radius, Path.Direction.CW);
         canvas.clipPath(clipPath);
 
-        // Permukaan dasar
         surfacePaint.setColor(colorBg);
         canvas.drawRect(rect, surfacePaint);
 
-        // Ring di luar bidang rect yang melempar bayangan ke dalam
         ringPath.reset();
         ringPath.setFillType(Path.FillType.EVEN_ODD);
         ringPath.addRect(
@@ -291,12 +372,10 @@ public class NeuLayout extends LinearLayout {
         );
         ringPath.addRoundRect(rect, radius, radius, Path.Direction.CW);
 
-        // Bayangan gelap dari kiri-atas masuk ke kanan-bawah
         insetRingPaint.setColor(colorBg);
         insetRingPaint.setShadowLayer(blur, offset, offset, colorShadowDark);
         canvas.drawPath(ringPath, insetRingPaint);
 
-        // Bayangan terang dari kanan-bawah masuk ke kiri-atas
         insetRingPaint.setShadowLayer(blur, -offset, -offset, colorShadowLight);
         canvas.drawPath(ringPath, insetRingPaint);
 

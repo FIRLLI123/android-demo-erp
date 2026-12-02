@@ -38,7 +38,9 @@ import com.example.demoerp.widget.WindowHelper;
  */
 public class SplashActivity extends Activity {
 
-    private static final float TOTAL_DURATION_MS = 3600f;
+    // Skala waktu acuan timeline (0..3600) & durasi putar nyata (diperlambat ke 7.000 ms agar tiap tahap lebih santai)
+    private static final float TIMELINE_SPAN_MS = 3600f;
+    private static final long PLAYBACK_DURATION_MS = 7000L;
     private static final long REDUCED_MOTION_DELAY_MS = 1000L;
     private static final int CARD_COUNT = 3;
 
@@ -74,7 +76,7 @@ public class SplashActivity extends Activity {
     private final Runnable startAnimationRunnable = () -> {
         if (!isStarted || navigated || isFinishing() || isDestroyed()) return;
         if (!ValueAnimator.areAnimatorsEnabled()) {
-            applyTimeline(TOTAL_DURATION_MS);
+            applyTimeline(TIMELINE_SPAN_MS);
             splashRoot.postDelayed(reducedMotionNavigateRunnable, REDUCED_MOTION_DELAY_MS);
         } else if (masterAnimator != null) {
             applyTimeline(0f);
@@ -134,8 +136,8 @@ public class SplashActivity extends Activity {
 
         titleView.setText(getString(R.string.splash_title), riseOffsetPx);
 
-        masterAnimator = ValueAnimator.ofFloat(0f, TOTAL_DURATION_MS);
-        masterAnimator.setDuration((long) TOTAL_DURATION_MS);
+        masterAnimator = ValueAnimator.ofFloat(0f, TIMELINE_SPAN_MS);
+        masterAnimator.setDuration(PLAYBACK_DURATION_MS);
         masterAnimator.setInterpolator(new LinearInterpolator());
         masterAnimator.addUpdateListener(anim -> applyTimeline((float) anim.getAnimatedValue()));
         masterAnimator.addListener(new AnimatorListenerAdapter() {
@@ -506,7 +508,7 @@ public class SplashActivity extends Activity {
 
             shimmerShader = new LinearGradient(
                     0f, 0f, endX, endY,
-                    new int[]{0x00FFFFFF, 0xD9FFFFFF, 0x00FFFFFF},
+                    new int[]{0x00FFFFFF, 0x99FFFFFF, 0x00FFFFFF},
                     new float[]{0f, 0.5f, 1f},
                     Shader.TileMode.CLAMP
             );
