@@ -19,6 +19,7 @@
     <string name="show_pin">Tampilkan atau sembunyikan PIN</string>
     <string name="error_user">Isi ID kasir dulu.</string>
     <string name="error_pin">PIN harus 6 digit.</string>
+    <string name="error_pin_wrong">PIN salah. Gunakan 123456.</string>
 
     <string name="greeting">Halo, %1$s</string>
     <string name="coming_soon">Menu %1$s segera hadir</string>
